@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a9c9ff">
+<title>Catatan Uang</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f1f6ff;--card:#fff;--ink:#233252;--mute:#66759a;--line:#d8e6ff;--brand:#3b6fd4;--in:#2563c9;--out:#d64550;--soft:#e6efff;--rose:#ffe7e9}
+@media (prefers-color-scheme:dark){:root{--bg:#121826;--card:#1c2436;--ink:#eef3ff;--mute:#9fadcc;--line:#2f3d5c;--brand:#4a7fe0;--in:#8ab4ff;--out:#ff8b93;--soft:#25324f;--rose:#46262d}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.45 ui-rounded,"Nunito","Comic Neue",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding:12px 12px calc(96px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.card{background:var(--card);border-radius:24px;padding:16px;margin-bottom:12px;border:2px solid var(--line)}
+.hero{background:linear-gradient(135deg,#3b6fd4 45%,#d95a68);color:#fff;border:0}
+.mascot{font-size:2.8rem}
+.accs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.acc{flex:0 0 auto;min-width:118px;text-align:left;padding:10px 12px;border-radius:20px;background:var(--card);border:2px solid var(--line)}
+.acc.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.hero small{opacity:.85}
+.hero .big{font-size:2rem;font-weight:700;margin-bottom:10px;overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row>div{min-width:0}
+.month{margin-bottom:12px}
+.month button{font-size:1.4rem;padding:4px 18px;background:var(--card);border-radius:10px}
+h2{font-size:.95rem;margin-bottom:10px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--out)}
+.item{width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line)}
+.mute{color:var(--mute);font-size:.85rem;overflow-wrap:anywhere}
+.in{color:var(--in)}.out{color:var(--out)}
+.amt{font-weight:600;white-space:nowrap}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));background:var(--brand);color:#fff;padding:14px 34px;border-radius:30px;font-weight:600;box-shadow:0 6px 18px #0004}
+dialog{border:0;border-radius:18px;padding:18px;width:min(94vw,440px);background:var(--card);color:var(--ink);margin:auto}
+dialog::backdrop{background:#0008}
+label{display:block;font-size:.85rem;color:var(--mute);margin-top:10px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line)}
+.seg button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line)}
+.btn.main{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+.actions{display:flex;gap:8px;margin-top:16px}
+.accs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+.acc{min-width:0}
+.acc.all{grid-column:1/-1}
+.acc.saving{background:var(--rose)}
+select{display:none}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pills button{padding:8px 14px;border-radius:99px;background:var(--soft);border:2px solid transparent;font-size:.92rem}
+.pills button.on{border-color:var(--brand);background:var(--card);font-weight:700}
+input,.btn,.seg button{border-radius:99px}
+input[type=checkbox]{width:auto;margin-right:8px}
+.link{padding:8px 16px;border-radius:99px;background:var(--soft);font-weight:600;flex:none}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:99px;margin-bottom:12px}
+.tabs button{flex:1;padding:9px;border-radius:99px}
+.tabs button.on{background:var(--card);font-weight:700}
+.verdict{text-align:center}
+.verdict .face{font-size:3.5rem}
+.verdict .word{font-size:1.6rem;font-weight:800}
+.stat{padding:9px 0;border-top:1px solid var(--line)}
+dialog{max-height:90vh;overflow:auto}
+[hidden]{display:none!important}
+#warn{background:#fef3c7;color:#713f12;display:none}
+</style>
+</head>
+<body>
+<div class="card" id="warn">Peramban ini tidak bisa menyimpan data. Catatan akan hilang saat halaman ditutup. Buka file ini lewat peramban lain.</div>
+
+<div class="row month">
+  <button id="prev" aria-label="Bulan sebelumnya">‹</button>
+  <strong id="label"></strong>
+  <button id="next" aria-label="Bulan berikutnya">›</button>
+</div>
+
+<div class="tabs"><button data-page="home" class="on">🏠 Beranda</button><button data-page="stats">📊 Analisa</button></div>
+<div id="home">
+<div class="accs" id="accs"></div>
+<div class="row" style="margin-bottom:12px"><button class="btn" id="addAcc">＋ Rekening</button><button class="btn" id="editAcc">✏️ Ubah rekening</button></div>
+
+<div class="card hero">
+  <div class="row"><div><small id="saldoLabel"></small><div class="big" id="saldo"></div></div><div class="mascot" id="mascot" aria-hidden="true"></div></div>
+  <div class="row">
+    <div><small>Masuk bulan ini</small><div id="masuk"></div></div>
+    <div style="text-align:right"><small>Keluar bulan ini</small><div id="keluar"></div></div>
+  </div>
+</div>
+
+<div class="card" id="savingsCard"></div>
+
+<div class="card">
+  <div class="row"><h2>🎯 Anggaran bulanan</h2><button id="setBudget" class="link">Atur total</button></div>
+  <div id="budget"></div>
+  <p class="mute" style="margin:12px 0 4px">Ketuk kategori untuk mengatur anggarannya.</p>
+  <div id="catBudgets"></div>
+</div>
+<div class="card"><h2>📒 Riwayat</h2><div id="list"></div></div>
+
+<div class="card">
+  <h2>💾 Cadangan data</h2>
+  <p class="mute">Simpan cadangan secara rutin agar catatan tidak hilang.</p>
+  <div class="actions">
+    <button class="btn" id="backup">Simpan</button>
+    <button class="btn" id="restore">Pulihkan</button>
+    <button class="btn" id="csv">Ekspor Excel</button>
+  </div>
+  <button class="btn out" id="wipe" style="width:100%;margin-top:8px">🗑️ Hapus semua data</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+
+</div>
+<div id="stats" hidden>
+  <div class="card verdict" id="verdict"></div>
+  <div class="card"><h2>🚨 Anggaran yang meleset</h2><div id="over"></div></div>
+  <div class="card"><h2>🔎 Rincian bulan ini</h2><div id="facts"></div></div>
+  <div class="card"><h2>🍩 Pengeluaran per kategori</h2><div id="cats"></div></div>
+  <div class="card"><h2>📈 Pengeluaran 6 bulan</h2><div id="trend"></div></div>
+</div>
+
+<button class="fab" id="add">🐾 Catat</button>
+
+<dialog id="dlg">
+  <form id="form">
+    <div class="seg">
+      <button type="button" data-t="out">Pengeluaran</button>
+      <button type="button" data-t="in">Pemasukan</button>
+      <button type="button" data-t="tf">Transfer</button>
+    </div>
+    <label for="amount">Jumlah (Rp)</label>
+    <input id="amount" inputmode="numeric" autocomplete="off" placeholder="0" required>
+    <label for="from" id="fromLabel">Rekening</label>
+    <select id="from"></select>
+    <div id="toBox"><label for="to">Ke rekening</label><select id="to"></select></div>
+    <div id="catBox"><label for="cat">Kategori</label><select id="cat"></select></div>
+    <label for="date">Tanggal</label>
+    <input id="date" type="date" required>
+    <label for="note">Catatan (opsional)</label>
+    <input id="note" maxlength="80" autocomplete="off">
+    <div class="actions">
+      <button type="button" class="btn" id="del">Hapus</button>
+      <button type="button" class="btn" id="cancel">Batal</button>
+      <button class="btn main">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="accDlg">
+  <form id="accForm">
+    <h2 id="accTitle"></h2>
+    <label for="accName">Nama rekening</label>
+    <input id="accName" maxlength="24" placeholder="BCA, GoPay, Tabungan..." required autocomplete="off">
+    <label for="accIcon">Ikon</label>
+    <select id="accIcon"></select>
+    <label><input type="checkbox" id="accSave">Ini rekening tabungan (tidak masuk saldo Semua)</label>
+    <label for="accStart">Saldo awal (Rp)</label>
+    <input id="accStart" inputmode="numeric" placeholder="0" autocomplete="off">
+    <div class="actions">
+      <button type="button" class="btn" id="accDel">Hapus</button>
+      <button type="button" class="btn" id="accCancel">Batal</button>
+      <button class="btn main">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="askDlg">
+  <form id="askForm">
+    <p id="askText"></p>
+    <input id="askInput" inputmode="numeric" autocomplete="off" aria-label="Jumlah">
+    <div class="actions">
+      <button type="button" class="btn" id="askNo">Batal</button>
+      <button class="btn main">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const CATS = {
+  out: ['Belanja Bulanan','Makan & minum','Transportasi','Pulsa & internet','Kesehatan','Skincare','Shopping','Perpuluhan','Persembahan Syukur','Listrik'],
+  in: ['Gaji','Usaha','Hadiah','Lainnya']
+};
+const EMOJI = {'Belanja Bulanan':'🛒','Skincare':'🧴','Shopping':'🛍️','Perpuluhan':'⛪','Persembahan Syukur':'🙏','Listrik':'💡','Makan & minum':'🍜','Transportasi':'🛵','Belanja':'🛍️','Tagihan':'🧾','Pulsa & internet':'📱','Kesehatan':'💊','Hiburan':'🎮','Pendidikan':'📚','Gaji':'💰','Usaha':'🏪','Hadiah':'🎁','Lainnya':'✨','Transfer':'🔁'};
+const ICONS = ['💵','🏦','📱','🐷','💳','👛','🌸','⭐'];
+const firstAcc = () => [
+  {id: 'tunai', name: 'Tunai', icon: '💵', start: 0, saving: false},
+  {id: 'debitbca', name: 'Debit BCA', icon: '💳', start: 0, saving: false},
+  {id: 'tabtunai', name: 'Tabungan Tunai', icon: '🐷', start: 0, saving: true},
+  {id: 'tabbca', name: 'Tabungan BCA', icon: '🏦', start: 0, saving: true}
+];
+const KEY = 'catatanUang.v1';
+let data = {v: 2, budgets: {}, tx: [], budget: 0, acc: firstAcc()}, canSave = true;
+
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+let month = today().slice(0, 7), editing = null, type = 'out';
+
+const clean = d => {
+  let acc = (Array.isArray(d.acc) ? d.acc : []).filter(x => x && x.id && x.name)
+    .map(x => ({id: String(x.id), name: String(x.name), icon: String(x.icon || '🏦'), start: Number(x.start) || 0, saving: x.saving === undefined ? /tabungan/i.test(x.name) : !!x.saving}));
+  if (d.v !== 2) firstAcc().forEach(p => {
+    if (!acc.some(a => a.id === p.id || a.name.trim().toLowerCase() === p.name.toLowerCase())) acc.push(p);
+  });
+  if (!acc.length) acc = firstAcc();
+  const has = id => acc.some(x => x.id === id);
+  return {
+    v: 2,
+    budgets: Object.fromEntries(CATS.out.map(c => [c, Number(d.budgets && d.budgets[c]) || 0]).filter(x => x[1] > 0)),
+    budget: Math.max(0, Number(d.budget) || 0),
+    acc,
+    tx: d.tx.filter(t => t && ['in','out','tf'].includes(t.type) && Number(t.amount) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && (t.type !== 'tf' || (has(t.acc) && has(t.to) && t.acc !== t.to)))
+      .map(t => ({id: String(t.id), type: t.type, amount: Number(t.amount), cat: t.type === 'out' && t.cat === 'Belanja' ? 'Shopping' : String(t.cat || 'Lainnya'), date: t.date, note: String(t.note || ''),
+        acc: has(t.acc) ? t.acc : acc[0].id, to: t.type === 'tf' ? t.to : ''}))
+  };
+};
+let selected = 'all', editingAcc = null;
+const accOf = id => data.acc.find(a => a.id === id);
+const balance = a => data.tx.reduce((n, t) => {
+  if (t.acc === a.id) n += t.type === 'in' ? t.amount : -t.amount;
+  if (t.to === a.id) n += t.amount;
+  return n;
+}, a.start);
+
+try {
+  localStorage.setItem(KEY + '.test', '1');
+  localStorage.removeItem(KEY + '.test');
+  const raw = localStorage.getItem(KEY);
+  if (raw) data = clean(JSON.parse(raw));
+} catch (e) { canSave = false; $('warn').style.display = 'block'; }
+
+let answer = null;
+function ask(text, {input, cancel = true} = {}) {
+  $('askText').textContent = text;
+  $('askInput').hidden = input === undefined;
+  $('askInput').value = input || '';
+  $('askNo').hidden = !cancel;
+  $('askDlg').showModal();
+  return new Promise(done => answer = done);
+}
+function reply(v) { $('askDlg').close(); const done = answer; answer = null; if (done) done(v); }
+const tell = text => ask(text, {cancel: false});
+$('askForm').onsubmit = e => { e.preventDefault(); reply($('askInput').hidden ? true : $('askInput').value); };
+$('askNo').onclick = () => reply(null);
+$('askDlg').oncancel = e => { e.preventDefault(); reply(null); };
+
+const isSaving = id => !!(accOf(id) && accOf(id).saving);
+// angka bulanan hanya dari rekening harian (bukan tabungan)
+function monthStats(key) {
+  const tx = data.tx.filter(t => t.date.startsWith(key));
+  const daily = tx.filter(t => t.type !== 'tf' && !isSaving(t.acc));
+  const saved = tx.filter(t => t.type === 'tf').reduce((n, t) =>
+    n + (isSaving(t.to) ? t.amount : 0) - (isSaving(t.acc) ? t.amount : 0), 0);
+  return {daily, saved, income: sum(daily, 'in'), spent: sum(daily, 'out')};
+}
+// batas total: isian manual, atau jumlah anggaran kategori
+function budgetInfo(st) {
+  const totals = {};
+  st.daily.filter(t => t.type === 'out').forEach(t => totals[t.cat] = (totals[t.cat] || 0) + t.amount);
+  const entries = Object.entries(data.budgets || {});
+  const sumCats = entries.reduce((n, x) => n + x[1], 0);
+  const limit = data.budget || sumCats;
+  const used = data.budget ? st.spent : entries.reduce((n, x) => n + (totals[x[0]] || 0), 0);
+  const over = entries.filter(([c, v]) => (totals[c] || 0) > v).map(([c, v]) => [c, totals[c] - v]);
+  return {totals, limit, used, over};
+}
+const shiftKey = (key, n) => {
+  const [y, m] = key.split('-').map(Number), d = new Date(y, m - 1 + n, 1);
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+};
+
+// pilihan berbentuk pil, menggantikan dropdown bawaan
+function pills(select) {
+  let box = select.nextElementSibling;
+  if (!box || !box.classList.contains('pills')) { box = el('div', 'pills'); select.after(box); }
+  box.replaceChildren(...[...select.options].map(o => {
+    const b = el('button', o.value === select.value ? 'on' : '', o.textContent);
+    b.type = 'button';
+    b.onclick = () => { select.value = o.value; pills(select); };
+    return b;
+  }));
+}
+
+function save() {
+  if (!canSave) return;
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch (e) { tell('Gagal menyimpan. Segera simpan cadangan data.'); }
+}
+
+const rp = n => (n < 0 ? '-' : '') + 'Rp' + Math.abs(n).toLocaleString('id-ID');
+const sum = (arr, t) => arr.filter(x => x.type === t).reduce((a, x) => a + x.amount, 0);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function render() {
+  const [y, m] = month.split('-').map(Number);
+  $('label').textContent = new Date(y, m-1, 1).toLocaleDateString('id-ID', {month: 'long', year: 'numeric'});
+  const monthAll = data.tx.filter(t => t.date.startsWith(month));
+  const tx = monthAll.filter(t => selected === 'all' || t.acc === selected || t.to === selected).sort((a, b) => b.date.localeCompare(a.date));
+  const total = data.acc.filter(a => !a.saving).reduce((n, a) => n + balance(a), 0);
+  const savings = data.acc.filter(a => a.saving).reduce((n, a) => n + balance(a), 0);
+  const stats = monthStats(month);
+  const shown = selected === 'all' ? total : balance(accOf(selected));
+  $('saldoLabel').textContent = selected === 'all' ? 'Saldo bisa dipakai' : 'Saldo ' + accOf(selected).name;
+  $('saldo').textContent = rp(shown);
+  $('mascot').textContent = shown < 0 ? '🙀' : data.budget && stats.spent > data.budget ? '😿' : '😺';
+  $('masuk').textContent = rp(stats.income);
+  $('keluar').textContent = rp(stats.spent);
+  $('accs').replaceChildren(...[{id: 'all', name: 'Semua (tanpa tabungan)', icon: '🌈'}, ...data.acc].map(a => {
+    const c = el('button', 'acc' + (a.id === selected ? ' on' : '') + (a.id === 'all' ? ' all' : '') + (a.saving ? ' saving' : ''));
+    c.append(el('div', 'mute', `${a.icon} ${a.name}`), el('div', 'amt', rp(a.id === 'all' ? total : balance(a))));
+    c.onclick = () => { selected = a.id; render(); };
+    return c;
+  }));
+  $('editAcc').disabled = selected === 'all';
+  $('editAcc').style.opacity = selected === 'all' ? .45 : 1;
+  const sr = el('div', 'row'), sr2 = el('div', 'row mute');
+  sr.append(el('h2', '', '🔒 Total tabungan'), el('span', 'amt', rp(savings)));
+  sr2.append(el('span', '', 'Ditabung bulan ini'), el('span', '', rp(stats.saved)));
+  $('savingsCard').replaceChildren(sr, sr2);
+
+  const info = budgetInfo(stats);
+  if (info.over.length && shown >= 0) $('mascot').textContent = '😿';
+  const progress = (used, limit) => {
+    const bar = el('div', 'bar'), fill = el('i');
+    fill.style.width = Math.min(100, used / limit * 100) + '%';
+    if (used <= limit) fill.style.background = 'var(--in)';
+    bar.append(fill);
+    return bar;
+  };
+  const status = (used, limit) => el('div', used > limit ? 'out' : 'mute', used > limit ? `Lewat ${rp(used - limit)}` : `Sisa ${rp(limit - used)}`);
+  $('budget').replaceChildren();
+  if (info.limit) {
+    $('budget').append(el('div', 'amt', `${rp(info.used)} / ${rp(info.limit)}`), progress(info.used, info.limit), status(info.used, info.limit));
+    if (!data.budget) $('budget').append(el('div', 'mute', 'Total dari anggaran per kategori.'));
+  } else $('budget').append(el('div', 'mute', 'Belum diatur.'));
+
+  $('catBudgets').replaceChildren(...CATS.out.map(c => {
+    const limit = data.budgets[c], used = info.totals[c] || 0;
+    const b = el('button', 'item'), row = el('div', 'row');
+    row.append(el('span', '', `${EMOJI[c]} ${c}`), el('span', 'mute', limit ? `${rp(used)} / ${rp(limit)}` : '＋ atur'));
+    b.append(row);
+    if (limit) b.append(progress(used, limit), status(used, limit));
+    b.onclick = async () => {
+      const v = await ask(`Anggaran ${c} per bulan (Rp). Isi 0 untuk menghapus.`, {input: limit ? limit.toLocaleString('id-ID') : ''});
+      if (v === null) return;
+      if (digits(v)) data.budgets[c] = digits(v); else delete data.budgets[c];
+      save(); render();
+    };
+    return b;
+  }));
+  const totals = info.totals;
+  $('over').replaceChildren(...info.over.sort((a, b) => b[1] - a[1]).map(([c, n]) => {
+    const row = el('div', 'row stat');
+    row.append(el('span', '', `${EMOJI[c]} ${c}`), el('span', 'amt out', `Lewat ${rp(n)}`));
+    return row;
+  }));
+  if (!info.over.length) $('over').append(el('div', 'mute', Object.keys(data.budgets).length ? 'Aman, belum ada yang lewat. 🎉' : 'Belum ada anggaran per kategori.'));
+
+  $('cats').replaceChildren(...Object.entries(totals).sort((a, b) => b[1] - a[1]).map(([name, v]) => {
+    const box = el('div'), row = el('div', 'row'), bar = el('div', 'bar'), fill = el('i');
+    row.append(el('span', '', `${EMOJI[name] || '✨'} ${name}`), el('span', 'amt', rp(v)));
+    fill.style.width = v / stats.spent * 100 + '%';
+    bar.append(fill); box.append(row, bar);
+    return box;
+  }));
+  if (!stats.spent) $('cats').append(el('div', 'mute', 'Belum ada pengeluaran.'));
+
+  $('list').replaceChildren(...tx.map(t => {
+    const b = el('button', 'item row'), left = el('div');
+    const [ty, tm, td] = t.date.split('-').map(Number);
+    const day = new Date(ty, tm-1, td).toLocaleDateString('id-ID', {day: 'numeric', month: 'short'});
+    const title = t.type === 'tf' ? `🔁 ${accOf(t.acc).name} → ${accOf(t.to).name}` : `${EMOJI[t.cat] || '✨'} ${t.cat}`;
+    const info = [day, t.type !== 'tf' && accOf(t.acc).name, t.note].filter(Boolean).join(' · ');
+    left.append(el('div', '', title), el('div', 'mute', info));
+    b.append(left, el('span', 'amt ' + t.type, ({in: '+', out: '-', tf: ''})[t.type] + rp(t.amount)));
+    b.onclick = () => open(t);
+    return b;
+  }));
+  if (!tx.length) $('list').append(el('div', 'mute', 'Belum ada catatan. Tekan "🐾 Catat".'));
+  renderStats(stats, totals);
+}
+
+function renderStats(st, totals) {
+  const {income, spent, saved} = st;
+  const info = budgetInfo(st);
+  const limit = info.limit || income;
+  const used = info.limit ? info.used : spent;
+  const ratio = limit ? used / limit : 0;
+  const basis = info.limit ? (data.budget ? 'anggaran total' : 'anggaran kategori') : 'pemasukan';
+  let face = '🤔', word = 'Belum bisa dinilai', why = 'Catat pengeluaran, lalu atur anggaran atau catat pemasukan.';
+  if (spent && limit) {
+    const [good, warn] = info.limit ? [0.8, 1] : [0.7, 0.9];
+    [face, word] = ratio <= good ? ['😻', 'Hemat'] : ratio <= warn ? ['😼', 'Hati-hati'] : ['🙀', 'Boros'];
+    why = `Sudah terpakai ${Math.round(ratio * 100)}% dari ${basis} bulan ini. Hemat: sampai ${good * 100}%. Boros: di atas ${warn * 100}%.`;
+    if (info.over.length) why += ` Ada ${info.over.length} kategori yang lewat anggaran.`;
+    if (spent > used) why += ` ${rp(spent - used)} pengeluaran di kategori tanpa anggaran tidak ikut dinilai.`;
+  }
+  $('verdict').replaceChildren(el('div', 'face', face), el('div', 'word', word), el('div', 'mute', why));
+
+  const [y, m] = month.split('-').map(Number);
+  const days = month === today().slice(0, 7) ? new Date().getDate() : new Date(y, m, 0).getDate();
+  const prev = monthStats(shiftKey(month, -1)).spent;
+  const top = Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
+  const rows = [
+    ['Rata-rata keluar per hari', month > today().slice(0, 7) ? '-' : rp(Math.round(spent / days))],
+    ['Paling boros di', top ? `${EMOJI[top[0]] || '✨'} ${top[0]}` : '-'],
+    ['Dibanding bulan lalu', !prev ? 'Belum ada data' : spent === prev ? 'Sama' : `${spent > prev ? 'Naik' : 'Turun'} ${rp(Math.abs(spent - prev))}`],
+    ['Masuk dikurangi keluar', rp(income - spent)],
+    ['Ditabung bulan ini', rp(saved)]
+  ];
+  $('facts').replaceChildren(...rows.map(([k, v]) => {
+    const row = el('div', 'row stat');
+    row.append(el('span', 'mute', k), el('span', 'amt', v));
+    return row;
+  }));
+
+  const months = [-5, -4, -3, -2, -1, 0].map(n => shiftKey(month, n));
+  const values = months.map(k => monthStats(k).spent), max = Math.max(...values, 1);
+  $('trend').replaceChildren(...months.map((k, i) => {
+    const [ky, km] = k.split('-').map(Number);
+    const box = el('div'), row = el('div', 'row'), bar = el('div', 'bar'), fill = el('i');
+    row.append(el('span', 'mute', new Date(ky, km - 1, 1).toLocaleDateString('id-ID', {month: 'short', year: 'numeric'})), el('span', '', rp(values[i])));
+    fill.style.width = values[i] / max * 100 + '%';
+    bar.append(fill); box.append(row, bar);
+    return box;
+  }));
+}
+
+function setType(t, cat) {
+  type = t;
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('toBox').hidden = t !== 'tf';
+  $('catBox').hidden = t === 'tf';
+  $('fromLabel').textContent = t === 'tf' ? 'Dari rekening' : 'Rekening';
+  const base = CATS[t] || ['Transfer'];
+  const list = !cat || base.includes(cat) ? base : [...base, cat];
+  $('cat').replaceChildren(...list.map(c => { const o = el('option', '', `${EMOJI[c] || '✨'} ${c}`); o.value = c; return o; }));
+  if (cat) $('cat').value = cat;
+  pills($('cat'));
+  const keep = $('from').value;
+  const sources = data.acc.filter(a => t !== 'out' || !a.saving || (editing && editing.type === 'out' && editing.acc === a.id));
+  if (sources.length) fillAccs($('from'), sources.some(a => a.id === keep) ? keep : sources[0].id, sources);
+}
+function fillAccs(select, value, list = data.acc) {
+  select.replaceChildren(...list.map(a => { const o = el('option', '', `${a.icon} ${a.name}`); o.value = a.id; return o; }));
+  select.value = value;
+  pills(select);
+}
+
+function open(t) {
+  editing = t || null;
+  const from = t ? t.acc : selected !== 'all' ? selected : data.acc[0].id;
+  fillAccs($('from'), from);
+  setType(t ? t.type : isSaving(from) ? 'tf' : 'out', t && t.type !== 'tf' ? t.cat : undefined);
+  const source = $('from').value;
+  fillAccs($('to'), t && t.to ? t.to : (data.acc.find(a => a.id !== source) || data.acc[0]).id);
+  $('amount').value = t ? t.amount.toLocaleString('id-ID') : '';
+  $('date').value = t ? t.date : (today().startsWith(month) ? today() : month + '-01');
+  $('note').value = t ? t.note : '';
+  $('del').hidden = !t;
+  $('dlg').showModal();
+}
+
+const digits = s => Number(s.replace(/\D/g, ''));
+$('amount').oninput = e => { const n = digits(e.target.value); e.target.value = n ? n.toLocaleString('id-ID') : ''; };
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setType(b.dataset.t));
+$('add').onclick = () => open();
+$('cancel').onclick = () => $('dlg').close();
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const amount = digits($('amount').value);
+  if (!amount) return tell('Isi jumlahnya dulu.');
+  if (type === 'tf' && $('from').value === $('to').value) return tell('Pilih dua rekening yang berbeda. Kalau baru punya satu, tambah rekening dulu.');
+  const item = {id: editing ? editing.id : Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    type, amount, acc: $('from').value, to: type === 'tf' ? $('to').value : '', cat: type === 'tf' ? 'Transfer' : $('cat').value, date: $('date').value, note: $('note').value.trim()};
+  if (editing) data.tx = data.tx.map(t => t.id === editing.id ? item : t);
+  else data.tx.push(item);
+  month = item.date.slice(0, 7);
+  if (selected !== 'all' && item.acc !== selected && item.to !== selected) selected = item.acc;
+  save(); render(); $('dlg').close();
+};
+
+$('del').onclick = async () => {
+  if (!await ask('Hapus catatan ini?')) return;
+  data.tx = data.tx.filter(t => t.id !== editing.id);
+  save(); render(); $('dlg').close();
+};
+
+function openAcc(a) {
+  editingAcc = a || null;
+  $('accTitle').textContent = a ? 'Ubah rekening' : 'Rekening baru';
+  $('accName').value = a ? a.name : '';
+  const icons = a && !ICONS.includes(a.icon) ? [...ICONS, a.icon] : ICONS;
+  $('accIcon').replaceChildren(...icons.map(i => el('option', '', i)));
+  $('accIcon').value = a ? a.icon : '🏦';
+  pills($('accIcon'));
+  $('accSave').checked = !!(a && a.saving);
+  $('accStart').value = a && a.start ? a.start.toLocaleString('id-ID') : '';
+  $('accDel').hidden = !a;
+  $('accDlg').showModal();
+}
+$('addAcc').onclick = () => openAcc();
+$('editAcc').onclick = () => openAcc(accOf(selected));
+$('accCancel').onclick = () => $('accDlg').close();
+$('accStart').oninput = $('amount').oninput;
+$('accForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('accName').value.trim();
+  if (!name) return tell('Isi nama rekening dulu.');
+  const item = {id: editingAcc ? editingAcc.id : 'a' + Date.now().toString(36), name, icon: $('accIcon').value, start: digits($('accStart').value), saving: $('accSave').checked};
+  if (editingAcc) data.acc = data.acc.map(a => a.id === item.id ? item : a);
+  else data.acc.push(item);
+  selected = item.id;
+  save(); render(); $('accDlg').close();
+};
+$('accDel').onclick = async () => {
+  if (data.acc.length < 2) return tell('Minimal harus ada satu rekening.');
+  if (data.tx.some(t => t.acc === editingAcc.id || t.to === editingAcc.id)) return tell('Rekening ini masih punya catatan. Hapus atau pindahkan catatannya dulu.');
+  if (!await ask(`Hapus rekening ${editingAcc.name}?`)) return;
+  data.acc = data.acc.filter(a => a.id !== editingAcc.id);
+  selected = 'all';
+  save(); render(); $('accDlg').close();
+};
+
+$('setBudget').onclick = async () => {
+  const v = await ask('Anggaran pengeluaran per bulan (Rp). Isi 0 untuk menghapus.', {input: data.budget ? data.budget.toLocaleString('id-ID') : ''});
+  if (v === null) return;
+  data.budget = digits(v);
+  save(); render();
+};
+$('askInput').oninput = $('amount').oninput;
+
+function shift(n) {
+  const [y, m] = month.split('-').map(Number);
+  const d = new Date(y, m - 1 + n, 1);
+  month = `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+  render();
+}
+$('prev').onclick = () => shift(-1);
+$('next').onclick = () => shift(1);
+
+function download(name, text, mime) {
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: mime}));
+  a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('backup').onclick = () => download(`cadangan-uang-${today()}.json`, JSON.stringify(data), 'application/json');
+$('csv').onclick = () => {
+  const q = s => { s = String(s); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = [['Tanggal','Jenis','Rekening','Ke rekening','Kategori','Jumlah','Catatan'].join(';'),
+    ...data.tx.map(t => [t.date, ({in: 'Pemasukan', out: 'Pengeluaran', tf: 'Transfer'})[t.type], q(accOf(t.acc).name), q(t.to ? accOf(t.to).name : ''), q(t.cat), t.amount, q(t.note)].join(';'))];
+  download(`catatan-uang-${today()}.csv`, '\ufeff' + rows.join('\r\n'), 'text/csv');
+};
+$('wipe').onclick = async () => {
+  if (!await ask('Hapus SEMUA catatan, rekening, dan anggaran? Ini tidak bisa dibatalkan. Simpan cadangan dulu kalau masih perlu.')) return;
+  data = {v: 2, budgets: {}, budget: 0, tx: [], acc: firstAcc()};
+  selected = 'all';
+  save(); render();
+};
+$('restore').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const d = clean(JSON.parse(await f.text()));
+    if (await ask(`Ganti data sekarang dengan ${d.tx.length} catatan dari cadangan?`)) { data = d; selected = 'all'; save(); render(); }
+  } catch (err) { tell('File cadangan tidak valid.'); }
+  e.target.value = '';
+};
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('home').hidden = b.dataset.page !== 'home';
+  $('stats').hidden = b.dataset.page !== 'stats';
+  scrollTo(0, 0);
+});
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+</script>
+</body>
+</html>
