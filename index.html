@@ -17,7 +17,15 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .card{background:var(--card);border-radius:24px;padding:16px;margin-bottom:12px;border:2px solid var(--line)}
 .hero{background:linear-gradient(135deg,#3b6fd4 45%,#d95a68);color:#fff;border:0}
-.mascot{font-size:2.8rem}
+.mascot{width:96px;height:96px;flex:none;padding:0;border-radius:50%}
+.mascot svg,.mascot img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.mascot.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.15) rotate(-6deg)}}
+.tear{animation:drop 1.2s ease-in infinite}
+@keyframes drop{from{transform:translateY(-4px);opacity:1}to{transform:translateY(16px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tear,.mascot.pop{animation:none}}
+.ic{width:1.6em;height:1.6em;vertical-align:-.45em;margin-right:.4em;border-radius:.45em;flex:none;object-fit:cover}
+.face .ic,.face svg{width:96px;height:96px;margin:0}
 .accs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
 .acc{flex:0 0 auto;min-width:118px;text-align:left;padding:10px 12px;border-radius:20px;background:var(--card);border:2px solid var(--line)}
 .acc.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
@@ -62,6 +70,9 @@ input[type=checkbox]{width:auto;margin-right:8px}
 .verdict{text-align:center}
 .verdict .face{font-size:3.5rem}
 .verdict .word{font-size:1.6rem;font-weight:800}
+.donut{display:block;width:200px;max-width:100%;margin:0 auto 12px}
+.donut text{fill:var(--ink);font-size:4px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
 .stat{padding:9px 0;border-top:1px solid var(--line)}
 dialog{max-height:90vh;overflow:auto}
 [hidden]{display:none!important}
@@ -77,13 +88,14 @@ dialog{max-height:90vh;overflow:auto}
   <button id="next" aria-label="Bulan berikutnya">›</button>
 </div>
 
-<div class="tabs"><button data-page="home" class="on">🏠 Beranda</button><button data-page="stats">📊 Analisa</button></div>
+<div class="tabs"><button data-page="home" class="on"><span data-icon="home"></span>Beranda</button><button data-page="stats"><span data-icon="chart"></span>Analisa</button></div>
 <div id="home">
 <div class="accs" id="accs"></div>
-<div class="row" style="margin-bottom:12px"><button class="btn" id="addAcc">＋ Rekening</button><button class="btn" id="editAcc">✏️ Ubah rekening</button></div>
+<div class="row" style="margin-bottom:12px"><button class="btn" id="addAcc">＋ Rekening</button><button class="btn" id="editAcc"><span data-icon="pencil"></span>Ubah rekening</button></div>
 
 <div class="card hero">
-  <div class="row"><div><small id="saldoLabel"></small><div class="big" id="saldo"></div></div><div class="mascot" id="mascot" aria-hidden="true"></div></div>
+  <div class="row"><div><small id="saldoLabel"></small><div class="big" id="saldo"></div></div><button class="mascot" id="mascot" aria-label="Kondisi keuangan"></button></div>
+  <div id="mood" style="margin:-4px 0 10px;font-size:.9rem"></div>
   <div class="row">
     <div><small>Masuk bulan ini</small><div id="masuk"></div></div>
     <div style="text-align:right"><small>Keluar bulan ini</small><div id="keluar"></div></div>
@@ -93,35 +105,35 @@ dialog{max-height:90vh;overflow:auto}
 <div class="card" id="savingsCard"></div>
 
 <div class="card">
-  <div class="row"><h2>🎯 Anggaran bulanan</h2><button id="setBudget" class="link">Atur total</button></div>
+  <div class="row"><h2><span data-icon="target"></span>Anggaran bulanan</h2><button id="setBudget" class="link">Atur total</button></div>
   <div id="budget"></div>
   <p class="mute" style="margin:12px 0 4px">Ketuk kategori untuk mengatur anggarannya.</p>
   <div id="catBudgets"></div>
+  <p class="mute" id="planNote" style="margin-top:8px"></p>
 </div>
-<div class="card"><h2>📒 Riwayat</h2><div id="list"></div></div>
+<div class="card"><h2><span data-icon="book"></span>Riwayat</h2><div id="list"></div></div>
 
 <div class="card">
-  <h2>💾 Cadangan data</h2>
+  <h2><span data-icon="disk"></span>Cadangan data</h2>
   <p class="mute">Simpan cadangan secara rutin agar catatan tidak hilang.</p>
   <div class="actions">
     <button class="btn" id="backup">Simpan</button>
     <button class="btn" id="restore">Pulihkan</button>
     <button class="btn" id="csv">Ekspor Excel</button>
   </div>
-  <button class="btn out" id="wipe" style="width:100%;margin-top:8px">🗑️ Hapus semua data</button>
+  <button class="btn out" id="wipe" style="width:100%;margin-top:8px"><span data-icon="trash"></span>Hapus semua data</button>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </div>
 
 </div>
 <div id="stats" hidden>
   <div class="card verdict" id="verdict"></div>
-  <div class="card"><h2>🚨 Anggaran yang meleset</h2><div id="over"></div></div>
-  <div class="card"><h2>🔎 Rincian bulan ini</h2><div id="facts"></div></div>
-  <div class="card"><h2>🍩 Pengeluaran per kategori</h2><div id="cats"></div></div>
-  <div class="card"><h2>📈 Pengeluaran 6 bulan</h2><div id="trend"></div></div>
+  <div class="card"><h2><span data-icon="alert"></span>Anggaran yang meleset</h2><div id="over"></div></div>
+  <div class="card"><h2><span data-icon="search"></span>Rincian bulan ini</h2><div id="facts"></div></div>
+  <div class="card"><h2><span data-icon="pie"></span>Pengeluaran per kategori</h2><div id="cats"></div></div>
 </div>
 
-<button class="fab" id="add">🐾 Catat</button>
+<button class="fab" id="add">＋ Catat</button>
 
 <dialog id="dlg">
   <form id="form">
@@ -183,7 +195,88 @@ const CATS = {
   out: ['Belanja Bulanan','Makan & minum','Transportasi','Pulsa & internet','Kesehatan','Skincare','Shopping','Perpuluhan','Persembahan Syukur','Listrik'],
   in: ['Gaji','Usaha','Hadiah','Lainnya']
 };
-const EMOJI = {'Belanja Bulanan':'🛒','Skincare':'🧴','Shopping':'🛍️','Perpuluhan':'⛪','Persembahan Syukur':'🙏','Listrik':'💡','Makan & minum':'🍜','Transportasi':'🛵','Belanja':'🛍️','Tagihan':'🧾','Pulsa & internet':'📱','Kesehatan':'💊','Hiburan':'🎮','Pendidikan':'📚','Gaji':'💰','Usaha':'🏪','Hadiah':'🎁','Lainnya':'✨','Transfer':'🔁'};
+// ikon gambar buatan sendiri (24x24): [warna latar, bentuk]
+const B = '#dbe8ff', R = '#ffe0e3';
+const ART = {
+  'Belanja Bulanan': [B, '<path d="M4 6h2l2 9h9l2-7H7"/><circle cx="9" cy="18" r="1"/><circle cx="16" cy="18" r="1"/>'],
+  'Makan & minum': [R, '<path d="M4 12h16a8 7 0 0 1-16 0zM9 8c-1-2 1-2 0-4M14 8c-1-2 1-2 0-4"/>'],
+  'Transportasi': [B, '<circle cx="6" cy="16" r="3"/><circle cx="18" cy="16" r="3"/><path d="M6 16l4-6h5l3 6M13 6h3l1 4"/>'],
+  'Pulsa & internet': [R, '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>'],
+  'Kesehatan': [B, '<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/>'],
+  'Skincare': [R, '<rect x="7" y="10" width="10" height="10" rx="2"/><path d="M10 10V7h4v3M9 4h6"/>'],
+  'Shopping': [B, '<path d="M6 8h12l1 12H5zM9 10V7a3 3 0 0 1 6 0v3"/>'],
+  'Perpuluhan': [R, '<path d="M12 3v5M10 5h4M5 20v-8l7-4 7 4v8zM10 20v-4a2 2 0 0 1 4 0v4"/>'],
+  'Persembahan Syukur': [B, '<path d="M12 12C8 9 7 7 8 5.500s3-1 4 .500c1-1.500 3-2 4-.500s0 3.500-4 6.500zM4 16l4-1 6 2 6-2c1 1 0 2-1 3l-6 2-9-2z"/>'],
+  'Listrik': [R, '<path d="M13 3L6 13h5l-1 8 8-11h-5z"/>'],
+  money: [B, '<rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.500" r="2.500"/>'],
+  bank: [R, '<path d="M4 9l8-5 8 5zM6 11v6M10 11v6M14 11v6M18 11v6M4 20h16"/>'],
+  phone: [B, '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>'],
+  piggy: [R, '<ellipse cx="11" cy="13" rx="7" ry="5.500"/><path d="M17 11h3v4h-3M8 18v2M14 18v2M9 9h4M7 8V5l3 3"/>'],
+  card: [B, '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'],
+  wallet: [R, '<path d="M4 7h14v3M4 7v12h16v-9H6a2 2 0 0 1-2-3z"/><circle cx="16" cy="14.500" r=".800"/>'],
+  flower: [B, '<circle cx="12" cy="12" r="2.500"/><circle cx="12" cy="6.500" r="3"/><circle cx="12" cy="17.500" r="3"/><circle cx="6.500" cy="12" r="3"/><circle cx="17.500" cy="12" r="3"/>'],
+  star: [R, '<path d="M12 4l2.400 5 5.600.700-4 3.900 1 5.400-5-2.700-5 2.700 1-5.400-4-3.900 5.600-.700z"/>'],
+  gift: [R, '<path d="M4 10h16v4H4zM6 14v6h12v-6M12 10v10M12 10C6 9 8 3 12 8c4-5 6 1 0 2"/>'],
+  shop: [B, '<path d="M4 10l2-6h12l2 6zM6 10v10h12V10M10 20v-5h4v5"/>'],
+  dots: [B, '<circle cx="6" cy="12" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="18" cy="12" r="1.500"/>'],
+  transfer: [B, '<path d="M5 9h13l-4-4M19 15H6l4 4"/>'],
+  home: [B, '<path d="M4 11l8-7 8 7M6 10v10h12V10"/>'],
+  chart: [R, '<path d="M5 20v-7M12 20V5M19 20v-10"/>'],
+  pencil: [B, '<path d="M5 19l1-4L16 5l3 3L9 18z"/>'],
+  target: [R, '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.500"/>'],
+  book: [B, '<path d="M6 4h12v16H6zM9 4v16M12 9h3"/>'],
+  disk: [B, '<path d="M5 5h11l3 3v11H5zM8 5v5h7V5M8 19v-5h8v5"/>'],
+  trash: [R, '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'],
+  alert: [R, '<path d="M12 4l9 16H3zM12 10v4M12 17v.100"/>'],
+  search: [B, '<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>'],
+  pie: [R, '<path d="M11 4a8 8 0 1 0 9 9h-9zM14 3v7h7a7 7 0 0 0-7-7z"/>'],
+  paw: [B, '<circle cx="7" cy="10" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="17" cy="10" r="2"/><path d="M7 18c0-3 3-5 5-5s5 2 5 5c0 2-3 1-5 1s-5 1-5-1z"/>'],
+  lock: [R, '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'],
+  image: [B, '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="M5 18l5-5 3 3 3-3 3 3"/>'],
+  all: [B, '<path d="M4 18a8 8 0 0 1 16 0M7 18a5 5 0 0 1 10 0M10 18a2 2 0 0 1 4 0"/>']
+};
+const ALIAS = {'Belanja':'Shopping','Tagihan':'card','Hiburan':'star','Pendidikan':'book','Gaji':'money','Usaha':'shop','Hadiah':'gift','Lainnya':'dots','Transfer':'transfer','💵':'money','🏦':'bank','📱':'phone','🐷':'piggy','💳':'card','👛':'wallet','🌸':'flower','⭐':'star'};
+const ICON_NAMES = {'💵':'Uang','🏦':'Bank','📱':'HP','🐷':'Celengan','💳':'Kartu','👛':'Dompet','🌸':'Bunga','⭐':'Bintang'};
+function icon(key) {
+  const custom = data.icons && data.icons[key];
+  if (custom) { const img = el('img', 'ic'); img.src = custom; img.alt = ''; return img; }
+  const [bg, shape] = ART[key] || ART[ALIAS[key]] || ART.dots;
+  const t = document.createElement('template');
+  t.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="${bg}"/><g transform="translate(2.400 2.400) scale(.800)" fill="none" stroke="#233252" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">${shape}</g></svg>`;
+  return t.content.firstChild;
+}
+function label(tag, cls, key, text) { const e = el(tag, cls); e.append(icon(key), text); return e; }
+
+// maskot tanaman pot dengan 4 suasana: segar, agak layu, layu, kering
+function plantArt(mood) {
+  const leaf = {happy: '#8fd6a6', worried: '#b9d98a', sad: '#e6cf7a', cry: '#c9a27a'}[mood];
+  const droop = {happy: 0, worried: 20, sad: 35, cry: 48}[mood];
+  const one = (x, y, angle) => `<ellipse cx="${x}" cy="${y}" rx="13" ry="7.500" fill="${leaf}" transform="rotate(${angle} 50 ${y})"/>`;
+  const top = mood === 'happy'
+    ? '<g fill="#ffb3c1"><circle cx="50" cy="13" r="6"/><circle cx="58" cy="19" r="6"/><circle cx="55" cy="28" r="6"/><circle cx="45" cy="28" r="6"/><circle cx="42" cy="19" r="6"/></g><circle cx="50" cy="21" r="5" fill="#ffe08a"/>'
+    : `<ellipse cx="50" cy="${mood === 'worried' ? 22 : 30}" rx="7" ry="10" fill="${leaf}"/>`;
+  const stem = `<path d="M50 62V${mood === 'happy' || mood === 'worried' ? 27 : 36}" stroke="#7bb88c" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+  const eyes = mood === 'cry' ? '<path d="M37 72q4 4 8 0M55 72q4 4 8 0" fill="none"/>' : '<circle cx="41" cy="73" r="3"/><circle cx="59" cy="73" r="3"/>';
+  const mouth = {happy: 'M45 79q5 6 10 0', worried: 'M46 81h8', sad: 'M45 83q5-5 10 0', cry: 'M45 83q5-5 10 0'}[mood];
+  const fallen = mood === 'sad' || mood === 'cry' ? `<g fill="${leaf}"><path class="tear" d="M17 48q9-5 12 3q-9 5-12-3z"/>${mood === 'cry' ? '<path class="tear" style="animation-delay:.6s" d="M72 42q9-5 12 3q-9 5-12-3z"/>' : ''}</g>` : '';
+  const tear = mood === 'cry' ? '<path class="tear" d="M38 76q-4 6 0 8q4-2 0-8z" fill="#8fbdff"/>' : '';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#eaf2ff"/>${stem}${one(34, 42, droop ? -droop : 20)}${one(66, 42, droop ? droop : -20)}${top}<path d="M27 62h46l-6 28q-1 5-6 5H39q-5 0-6-5z" fill="#ffc9c9"/><rect x="24" y="58" width="52" height="9" rx="4.500" fill="#ffb3b3"/><g fill="#ff9aa8"><circle cx="35" cy="79" r="3.500"/><circle cx="65" cy="79" r="3.500"/></g><g fill="#233252" stroke="#233252" stroke-width="2" stroke-linecap="round">${eyes}<path d="${mouth}" fill="none"/></g>${fallen}${tear}</svg>`;
+}
+const MOODS = {
+  happy: ['Tanamanmu segar, uangmu masih aman.', 'Terima kasih sudah hemat!'],
+  worried: ['Uang mulai menipis, tanamanmu agak layu.', 'Cek dulu sebelum belanja, ya.'],
+  sad: ['Uang tinggal sedikit, daunnya mulai gugur.', 'Tahan dulu jajannya, ya.'],
+  cry: ['Uang habis, tanamanmu kekeringan.', 'Jangan belanja dulu, ya.']
+};
+// sisa uang dibanding uang bulan ini, dan sisa anggaran; dipakai yang paling rendah
+function moodOf(balanceNow, spent, info) {
+  if (balanceNow < 0) return 'cry';
+  if (!balanceNow && !spent) return 'happy';
+  let left = balanceNow + spent > 0 ? balanceNow / (balanceNow + spent) : 0;
+  if (info.limit) left = Math.min(left, (info.limit - info.used) / info.limit);
+  if (balanceNow === 0) return 'cry';
+  return left > 0.5 ? 'happy' : left > 0.2 ? 'worried' : 'sad';
+}
 const ICONS = ['💵','🏦','📱','🐷','💳','👛','🌸','⭐'];
 const firstAcc = () => [
   {id: 'tunai', name: 'Tunai', icon: '💵', start: 0, saving: false},
@@ -192,12 +285,30 @@ const firstAcc = () => [
   {id: 'tabbca', name: 'Tabungan BCA', icon: '🏦', start: 0, saving: true}
 ];
 const KEY = 'catatanUang.v1';
-let data = {v: 2, budgets: {}, tx: [], budget: 0, acc: firstAcc()}, canSave = true;
+let data = {v: 2, plan: {}, icons: {}, tx: [], acc: firstAcc()}, canSave = true;
 
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
 let month = today().slice(0, 7), editing = null, type = 'out';
 
+const cleanOne = p => ({
+  total: Math.max(0, Number(p && p.total) || 0),
+  cats: Object.fromEntries(CATS.out.map(c => [c, Number(p && p.cats && p.cats[c]) || 0]).filter(x => x[1] > 0))
+});
+// anggaran disimpan per bulan perubahan; data lama dianggap mulai Desember 2026
+const cleanPlan = d => {
+  const src = d.plan || (d.budget || Object.keys(d.budgets || {}).length ? {'2026-12': {total: d.budget, cats: d.budgets}} : {});
+  return Object.fromEntries(Object.entries(src).filter(x => /^\d{4}-\d{2}$/.test(x[0])).map(x => [x[0], cleanOne(x[1])]));
+};
+const planFor = key => {
+  const from = Object.keys(data.plan).filter(k => k <= key).sort().pop();
+  return cleanOne(data.plan[from]);
+};
+function setPlan(change) {
+  const p = planFor(month);
+  change(p);
+  data.plan[month] = p;
+}
 const clean = d => {
   let acc = (Array.isArray(d.acc) ? d.acc : []).filter(x => x && x.id && x.name)
     .map(x => ({id: String(x.id), name: String(x.name), icon: String(x.icon || '🏦'), start: Number(x.start) || 0, saving: x.saving === undefined ? /tabungan/i.test(x.name) : !!x.saving}));
@@ -208,8 +319,8 @@ const clean = d => {
   const has = id => acc.some(x => x.id === id);
   return {
     v: 2,
-    budgets: Object.fromEntries(CATS.out.map(c => [c, Number(d.budgets && d.budgets[c]) || 0]).filter(x => x[1] > 0)),
-    budget: Math.max(0, Number(d.budget) || 0),
+    plan: cleanPlan(d),
+    icons: {},
     acc,
     tx: d.tx.filter(t => t && ['in','out','tf'].includes(t.type) && Number(t.amount) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && (t.type !== 'tf' || (has(t.acc) && has(t.to) && t.acc !== t.to)))
       .map(t => ({id: String(t.id), type: t.type, amount: Number(t.amount), cat: t.type === 'out' && t.cat === 'Belanja' ? 'Shopping' : String(t.cat || 'Lainnya'), date: t.date, note: String(t.note || ''),
@@ -259,12 +370,13 @@ function monthStats(key) {
 function budgetInfo(st) {
   const totals = {};
   st.daily.filter(t => t.type === 'out').forEach(t => totals[t.cat] = (totals[t.cat] || 0) + t.amount);
-  const entries = Object.entries(data.budgets || {});
+  const plan = planFor(month);
+  const entries = Object.entries(plan.cats);
   const sumCats = entries.reduce((n, x) => n + x[1], 0);
-  const limit = data.budget || sumCats;
-  const used = data.budget ? st.spent : entries.reduce((n, x) => n + (totals[x[0]] || 0), 0);
+  const limit = plan.total || sumCats;
+  const used = plan.total ? st.spent : entries.reduce((n, x) => n + (totals[x[0]] || 0), 0);
   const over = entries.filter(([c, v]) => (totals[c] || 0) > v).map(([c, v]) => [c, totals[c] - v]);
-  return {totals, limit, used, over};
+  return {totals, limit, used, over, plan};
 }
 const shiftKey = (key, n) => {
   const [y, m] = key.split('-').map(Number), d = new Date(y, m - 1 + n, 1);
@@ -277,6 +389,7 @@ function pills(select) {
   if (!box || !box.classList.contains('pills')) { box = el('div', 'pills'); select.after(box); }
   box.replaceChildren(...[...select.options].map(o => {
     const b = el('button', o.value === select.value ? 'on' : '', o.textContent);
+    if (o.dataset.ic) b.prepend(icon(o.dataset.ic));
     b.type = 'button';
     b.onclick = () => { select.value = o.value; pills(select); };
     return b;
@@ -309,24 +422,36 @@ function render() {
   const shown = selected === 'all' ? total : balance(accOf(selected));
   $('saldoLabel').textContent = selected === 'all' ? 'Saldo bisa dipakai' : 'Saldo ' + accOf(selected).name;
   $('saldo').textContent = rp(shown);
-  $('mascot').textContent = shown < 0 ? '🙀' : data.budget && stats.spent > data.budget ? '😿' : '😺';
   $('masuk').textContent = rp(stats.income);
   $('keluar').textContent = rp(stats.spent);
   $('accs').replaceChildren(...[{id: 'all', name: 'Semua (tanpa tabungan)', icon: '🌈'}, ...data.acc].map(a => {
     const c = el('button', 'acc' + (a.id === selected ? ' on' : '') + (a.id === 'all' ? ' all' : '') + (a.saving ? ' saving' : ''));
-    c.append(el('div', 'mute', `${a.icon} ${a.name}`), el('div', 'amt', rp(a.id === 'all' ? total : balance(a))));
+    c.append(label('div', 'mute', a.id === 'all' ? 'all' : a.icon, a.name), el('div', 'amt', rp(a.id === 'all' ? total : balance(a))));
     c.onclick = () => { selected = a.id; render(); };
     return c;
   }));
   $('editAcc').disabled = selected === 'all';
   $('editAcc').style.opacity = selected === 'all' ? .45 : 1;
   const sr = el('div', 'row'), sr2 = el('div', 'row mute');
-  sr.append(el('h2', '', '🔒 Total tabungan'), el('span', 'amt', rp(savings)));
+  sr.append(label('h2', '', 'lock', 'Total tabungan'), el('span', 'amt', rp(savings)));
   sr2.append(el('span', '', 'Ditabung bulan ini'), el('span', '', rp(stats.saved)));
   $('savingsCard').replaceChildren(sr, sr2);
 
   const info = budgetInfo(stats);
-  if (info.over.length && shown >= 0) $('mascot').textContent = '😿';
+  const money = data.acc.filter(a => !a.saving).reduce((n, a) => n + balance(a), 0);
+  const nowStats = monthStats(today().slice(0, 7));
+  const keep = month; month = today().slice(0, 7);
+  const mood = moodOf(money, nowStats.spent, budgetInfo(nowStats));
+  month = keep;
+  if (data.icons.mascot) { const img = el('img'); img.src = data.icons.mascot; img.alt = ''; $('mascot').replaceChildren(img); }
+  else $('mascot').innerHTML = plantArt(mood);
+  $('mood').textContent = MOODS[mood][0];
+  $('mascot').onclick = () => {
+    $('mood').textContent = MOODS[mood][1];
+    $('mascot').classList.remove('pop'); void $('mascot').offsetWidth; $('mascot').classList.add('pop');
+  };
+  const [py, pm] = month.split('-').map(Number);
+  $('planNote').textContent = `Perubahan anggaran berlaku mulai ${new Date(py, pm - 1, 1).toLocaleDateString('id-ID', {month: 'long', year: 'numeric'})} dan bulan sesudahnya, sampai diubah lagi.`;
   const progress = (used, limit) => {
     const bar = el('div', 'bar'), fill = el('i');
     fill.style.width = Math.min(100, used / limit * 100) + '%';
@@ -338,19 +463,19 @@ function render() {
   $('budget').replaceChildren();
   if (info.limit) {
     $('budget').append(el('div', 'amt', `${rp(info.used)} / ${rp(info.limit)}`), progress(info.used, info.limit), status(info.used, info.limit));
-    if (!data.budget) $('budget').append(el('div', 'mute', 'Total dari anggaran per kategori.'));
+    if (!info.plan.total) $('budget').append(el('div', 'mute', 'Total dari anggaran per kategori.'));
   } else $('budget').append(el('div', 'mute', 'Belum diatur.'));
 
   $('catBudgets').replaceChildren(...CATS.out.map(c => {
-    const limit = data.budgets[c], used = info.totals[c] || 0;
+    const limit = info.plan.cats[c], used = info.totals[c] || 0;
     const b = el('button', 'item'), row = el('div', 'row');
-    row.append(el('span', '', `${EMOJI[c]} ${c}`), el('span', 'mute', limit ? `${rp(used)} / ${rp(limit)}` : '＋ atur'));
+    row.append(label('span', '', c, c), el('span', 'mute', limit ? `${rp(used)} / ${rp(limit)}` : '＋ atur'));
     b.append(row);
     if (limit) b.append(progress(used, limit), status(used, limit));
     b.onclick = async () => {
       const v = await ask(`Anggaran ${c} per bulan (Rp). Isi 0 untuk menghapus.`, {input: limit ? limit.toLocaleString('id-ID') : ''});
       if (v === null) return;
-      if (digits(v)) data.budgets[c] = digits(v); else delete data.budgets[c];
+      setPlan(p => { if (digits(v)) p.cats[c] = digits(v); else delete p.cats[c]; });
       save(); render();
     };
     return b;
@@ -358,32 +483,46 @@ function render() {
   const totals = info.totals;
   $('over').replaceChildren(...info.over.sort((a, b) => b[1] - a[1]).map(([c, n]) => {
     const row = el('div', 'row stat');
-    row.append(el('span', '', `${EMOJI[c]} ${c}`), el('span', 'amt out', `Lewat ${rp(n)}`));
+    row.append(label('span', '', c, c), el('span', 'amt out', `Lewat ${rp(n)}`));
     return row;
   }));
-  if (!info.over.length) $('over').append(el('div', 'mute', Object.keys(data.budgets).length ? 'Aman, belum ada yang lewat. 🎉' : 'Belum ada anggaran per kategori.'));
+  if (!info.over.length) $('over').append(el('div', 'mute', Object.keys(info.plan.cats).length ? 'Aman, belum ada yang lewat.' : 'Belum ada anggaran per kategori.'));
 
-  $('cats').replaceChildren(...Object.entries(totals).sort((a, b) => b[1] - a[1]).map(([name, v]) => {
-    const box = el('div'), row = el('div', 'row'), bar = el('div', 'bar'), fill = el('i');
-    row.append(el('span', '', `${EMOJI[name] || '✨'} ${name}`), el('span', 'amt', rp(v)));
-    fill.style.width = v / stats.spent * 100 + '%';
-    bar.append(fill); box.append(row, bar);
-    return box;
-  }));
+  const COLORS = ['#5b8def','#f0717f','#a9c9ff','#ffb3ba','#2f5bb7','#c2414f','#7fd0e8','#ffc9a8','#8f9ff0','#e58fb1','#9aa8c4'];
+  const slices = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  $('cats').replaceChildren();
+  if (stats.spent) {
+    let start = 0;
+    const rings = slices.map(([, v], i) => {
+      const pct = v / stats.spent * 100;
+      const ring = `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${COLORS[i % COLORS.length]}" stroke-width="8" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${25 - start}"/>`;
+      start += pct;
+      return ring;
+    }).join('');
+    const chart = el('div');
+    chart.innerHTML = `<svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Diagram lingkaran pengeluaran per kategori">${rings}<text x="21" y="22.500" text-anchor="middle">${Math.round(stats.spent / 1000).toLocaleString('id-ID')} rb</text></svg>`;
+    $('cats').append(chart, ...slices.map(([name, v], i) => {
+      const row = el('div', 'row stat'), left = el('div'), dot = el('span', 'dot');
+      dot.style.background = COLORS[i % COLORS.length];
+      left.append(dot, `${name} · ${Math.round(v / stats.spent * 100)}%`);
+      row.append(left, el('span', 'amt', rp(v)));
+      return row;
+    }));
+  }
   if (!stats.spent) $('cats').append(el('div', 'mute', 'Belum ada pengeluaran.'));
 
   $('list').replaceChildren(...tx.map(t => {
     const b = el('button', 'item row'), left = el('div');
     const [ty, tm, td] = t.date.split('-').map(Number);
     const day = new Date(ty, tm-1, td).toLocaleDateString('id-ID', {day: 'numeric', month: 'short'});
-    const title = t.type === 'tf' ? `🔁 ${accOf(t.acc).name} → ${accOf(t.to).name}` : `${EMOJI[t.cat] || '✨'} ${t.cat}`;
+    const title = t.type === 'tf' ? `${accOf(t.acc).name} → ${accOf(t.to).name}` : t.cat;
     const info = [day, t.type !== 'tf' && accOf(t.acc).name, t.note].filter(Boolean).join(' · ');
-    left.append(el('div', '', title), el('div', 'mute', info));
+    left.append(label('div', '', t.type === 'tf' ? 'Transfer' : t.cat, title), el('div', 'mute', info));
     b.append(left, el('span', 'amt ' + t.type, ({in: '+', out: '-', tf: ''})[t.type] + rp(t.amount)));
     b.onclick = () => open(t);
     return b;
   }));
-  if (!tx.length) $('list').append(el('div', 'mute', 'Belum ada catatan. Tekan "🐾 Catat".'));
+  if (!tx.length) $('list').append(el('div', 'mute', 'Belum ada catatan. Tekan tombol Catat.'));
   renderStats(stats, totals);
 }
 
@@ -393,24 +532,36 @@ function renderStats(st, totals) {
   const limit = info.limit || income;
   const used = info.limit ? info.used : spent;
   const ratio = limit ? used / limit : 0;
-  const basis = info.limit ? (data.budget ? 'anggaran total' : 'anggaran kategori') : 'pemasukan';
-  let face = '🤔', word = 'Belum bisa dinilai', why = 'Catat pengeluaran, lalu atur anggaran atau catat pemasukan.';
+  const basis = info.limit ? (info.plan.total ? 'anggaran total' : 'anggaran kategori') : 'pemasukan';
+  let face = 'worried', word = 'Belum bisa dinilai', why = 'Catat pengeluaran, lalu atur anggaran atau catat pemasukan.';
   if (spent && limit) {
     const [good, warn] = info.limit ? [0.8, 1] : [0.7, 0.9];
-    [face, word] = ratio <= good ? ['😻', 'Hemat'] : ratio <= warn ? ['😼', 'Hati-hati'] : ['🙀', 'Boros'];
+    [face, word] = ratio <= good ? ['happy', 'Hemat'] : ratio <= warn ? ['worried', 'Hati-hati'] : ['cry', 'Boros'];
     why = `Sudah terpakai ${Math.round(ratio * 100)}% dari ${basis} bulan ini. Hemat: sampai ${good * 100}%. Boros: di atas ${warn * 100}%.`;
     if (info.over.length) why += ` Ada ${info.over.length} kategori yang lewat anggaran.`;
     if (spent > used) why += ` ${rp(spent - used)} pengeluaran di kategori tanpa anggaran tidak ikut dinilai.`;
   }
-  $('verdict').replaceChildren(el('div', 'face', face), el('div', 'word', word), el('div', 'mute', why));
+  const art = el('div', 'face');
+  art.innerHTML = plantArt(face);
+  $('verdict').replaceChildren(art, el('div', 'word', word), el('div', 'mute', why));
 
   const [y, m] = month.split('-').map(Number);
   const days = month === today().slice(0, 7) ? new Date().getDate() : new Date(y, m, 0).getDate();
   const prev = monthStats(shiftKey(month, -1)).spent;
   const top = Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
+  const big = st.daily.filter(t => t.type === 'out').sort((a, b) => b.amount - a.amount)[0];
+  let perDay = '-';
+  if (month === today().slice(0, 7)) {
+    const money = data.acc.filter(a => !a.saving).reduce((n, a) => n + balance(a), 0);
+    const room = info.limit ? Math.min(money, info.limit - info.used) : money;
+    perDay = rp(Math.max(0, Math.floor(room / (new Date(y, m, 0).getDate() - days + 1))));
+  }
   const rows = [
     ['Rata-rata keluar per hari', month > today().slice(0, 7) ? '-' : rp(Math.round(spent / days))],
-    ['Paling boros di', top ? `${EMOJI[top[0]] || '✨'} ${top[0]}` : '-'],
+    ['Paling boros di', top ? top[0] : '-'],
+    ['Transaksi terbesar', big ? `${big.cat} ${rp(big.amount)}` : '-'],
+    ['Jatah per hari sampai akhir bulan', perDay],
+    ['Porsi pemasukan yang ditabung', income > 0 ? `${Math.round(Math.max(0, saved) / income * 100)}%` : '-'],
     ['Dibanding bulan lalu', !prev ? 'Belum ada data' : spent === prev ? 'Sama' : `${spent > prev ? 'Naik' : 'Turun'} ${rp(Math.abs(spent - prev))}`],
     ['Masuk dikurangi keluar', rp(income - spent)],
     ['Ditabung bulan ini', rp(saved)]
@@ -421,16 +572,6 @@ function renderStats(st, totals) {
     return row;
   }));
 
-  const months = [-5, -4, -3, -2, -1, 0].map(n => shiftKey(month, n));
-  const values = months.map(k => monthStats(k).spent), max = Math.max(...values, 1);
-  $('trend').replaceChildren(...months.map((k, i) => {
-    const [ky, km] = k.split('-').map(Number);
-    const box = el('div'), row = el('div', 'row'), bar = el('div', 'bar'), fill = el('i');
-    row.append(el('span', 'mute', new Date(ky, km - 1, 1).toLocaleDateString('id-ID', {month: 'short', year: 'numeric'})), el('span', '', rp(values[i])));
-    fill.style.width = values[i] / max * 100 + '%';
-    bar.append(fill); box.append(row, bar);
-    return box;
-  }));
 }
 
 function setType(t, cat) {
@@ -441,7 +582,7 @@ function setType(t, cat) {
   $('fromLabel').textContent = t === 'tf' ? 'Dari rekening' : 'Rekening';
   const base = CATS[t] || ['Transfer'];
   const list = !cat || base.includes(cat) ? base : [...base, cat];
-  $('cat').replaceChildren(...list.map(c => { const o = el('option', '', `${EMOJI[c] || '✨'} ${c}`); o.value = c; return o; }));
+  $('cat').replaceChildren(...list.map(c => { const o = el('option', '', c); o.value = c; o.dataset.ic = c; return o; }));
   if (cat) $('cat').value = cat;
   pills($('cat'));
   const keep = $('from').value;
@@ -449,7 +590,7 @@ function setType(t, cat) {
   if (sources.length) fillAccs($('from'), sources.some(a => a.id === keep) ? keep : sources[0].id, sources);
 }
 function fillAccs(select, value, list = data.acc) {
-  select.replaceChildren(...list.map(a => { const o = el('option', '', `${a.icon} ${a.name}`); o.value = a.id; return o; }));
+  select.replaceChildren(...list.map(a => { const o = el('option', '', a.name); o.value = a.id; o.dataset.ic = a.icon; return o; }));
   select.value = value;
   pills(select);
 }
@@ -499,7 +640,7 @@ function openAcc(a) {
   $('accTitle').textContent = a ? 'Ubah rekening' : 'Rekening baru';
   $('accName').value = a ? a.name : '';
   const icons = a && !ICONS.includes(a.icon) ? [...ICONS, a.icon] : ICONS;
-  $('accIcon').replaceChildren(...icons.map(i => el('option', '', i)));
+  $('accIcon').replaceChildren(...icons.map(i => { const o = el('option', '', ICON_NAMES[i] || 'Lain'); o.value = i; o.dataset.ic = i; return o; }));
   $('accIcon').value = a ? a.icon : '🏦';
   pills($('accIcon'));
   $('accSave').checked = !!(a && a.saving);
@@ -531,9 +672,9 @@ $('accDel').onclick = async () => {
 };
 
 $('setBudget').onclick = async () => {
-  const v = await ask('Anggaran pengeluaran per bulan (Rp). Isi 0 untuk menghapus.', {input: data.budget ? data.budget.toLocaleString('id-ID') : ''});
+  const v = await ask('Anggaran pengeluaran per bulan (Rp). Isi 0 untuk menghapus.', {input: planFor(month).total ? planFor(month).total.toLocaleString('id-ID') : ''});
   if (v === null) return;
-  data.budget = digits(v);
+  setPlan(p => p.total = digits(v));
   save(); render();
 };
 $('askInput').oninput = $('amount').oninput;
@@ -563,7 +704,7 @@ $('csv').onclick = () => {
 };
 $('wipe').onclick = async () => {
   if (!await ask('Hapus SEMUA catatan, rekening, dan anggaran? Ini tidak bisa dibatalkan. Simpan cadangan dulu kalau masih perlu.')) return;
-  data = {v: 2, budgets: {}, budget: 0, tx: [], acc: firstAcc()};
+  data = {v: 2, plan: {}, icons: {}, tx: [], acc: firstAcc()};
   selected = 'all';
   save(); render();
 };
@@ -578,6 +719,7 @@ $('file').onchange = async e => {
   e.target.value = '';
 };
 
+document.querySelectorAll('[data-icon]').forEach(e => e.replaceWith(icon(e.dataset.icon)));
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
   $('home').hidden = b.dataset.page !== 'home';
