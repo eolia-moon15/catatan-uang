@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#a9c9ff">
 <title>Catatan Uang</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--bg:#f1f6ff;--card:#fff;--ink:#233252;--mute:#66759a;--line:#d8e6ff;--brand:#3b6fd4;--in:#2563c9;--out:#d64550;--soft:#e6efff;--rose:#ffe7e9}
-@media (prefers-color-scheme:dark){:root{--bg:#121826;--card:#1c2436;--ink:#eef3ff;--mute:#9fadcc;--line:#2f3d5c;--brand:#4a7fe0;--in:#8ab4ff;--out:#ff8b93;--soft:#25324f;--rose:#46262d}}
+:root{color-scheme:only light;--bg:#f1f6ff;--card:#fff;--ink:#233252;--mute:#66759a;--line:#d8e6ff;--brand:#3b6fd4;--in:#2563c9;--out:#d64550;--soft:#e6efff;--rose:#ffe7e9}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:16px/1.45 ui-rounded,"Nunito","Comic Neue",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding:12px 12px calc(96px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
 button,input,select{font:inherit;color:inherit}
@@ -192,7 +192,7 @@ dialog{max-height:90vh;overflow:auto}
 <script>
 const $ = id => document.getElementById(id);
 const CATS = {
-  out: ['Belanja Bulanan','Makan & minum','Transportasi','Pulsa & internet','Kesehatan','Skincare','Shopping','Perpuluhan','Persembahan Syukur','Listrik'],
+  out: ['Belanja Bulanan','Makan & minum','Transportasi','Pulsa & internet','Kesehatan','Skincare','Shopping','Perpuluhan','Persembahan Syukur','Listrik','Orang Tua'],
   in: ['Gaji','Usaha','Hadiah','Lainnya']
 };
 // ikon gambar buatan sendiri (24x24): [warna latar, bentuk]
@@ -208,6 +208,7 @@ const ART = {
   'Perpuluhan': [R, '<path d="M12 3v5M10 5h4M5 20v-8l7-4 7 4v8zM10 20v-4a2 2 0 0 1 4 0v4"/>'],
   'Persembahan Syukur': [B, '<path d="M12 12C8 9 7 7 8 5.500s3-1 4 .500c1-1.500 3-2 4-.500s0 3.500-4 6.500zM4 16l4-1 6 2 6-2c1 1 0 2-1 3l-6 2-9-2z"/>'],
   'Listrik': [R, '<path d="M13 3L6 13h5l-1 8 8-11h-5z"/>'],
+  'Orang Tua': [B, '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 10 0M11 18a5 5 0 0 1 10 0v2"/>'],
   money: [B, '<rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.500" r="2.500"/>'],
   bank: [R, '<path d="M4 9l8-5 8 5zM6 11v6M10 11v6M14 11v6M18 11v6M4 20h16"/>'],
   phone: [B, '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>'],
