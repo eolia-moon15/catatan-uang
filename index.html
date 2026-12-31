@@ -97,8 +97,9 @@ dialog{max-height:90vh;overflow:auto}
   <div class="row"><div><small id="saldoLabel"></small><div class="big" id="saldo"></div></div><button class="mascot" id="mascot" aria-label="Kondisi keuangan"></button></div>
   <div id="mood" style="margin:-4px 0 10px;font-size:.9rem"></div>
   <div class="row">
-    <div><small>Masuk bulan ini</small><div id="masuk"></div></div>
-    <div style="text-align:right"><small>Keluar bulan ini</small><div id="keluar"></div></div>
+    <div><small>Pendapatan bulan ini</small><div id="masuk"></div></div>
+    <div style="text-align:center"><small>Keluar</small><div id="keluar"></div></div>
+    <div style="text-align:right"><small>Ditabung</small><div id="ditabung"></div></div>
   </div>
 </div>
 
@@ -270,12 +271,11 @@ const MOODS = {
   cry: ['Uang habis, tanamanmu kekeringan.', 'Jangan belanja dulu, ya.']
 };
 // sisa uang dibanding uang bulan ini, dan sisa anggaran; dipakai yang paling rendah
-function moodOf(balanceNow, spent, info) {
-  if (balanceNow < 0) return 'cry';
-  if (!balanceNow && !spent) return 'happy';
-  let left = balanceNow + spent > 0 ? balanceNow / (balanceNow + spent) : 0;
+function moodOf(st, info) {
+  if (!st.income && !st.spent && !st.saved) return 'happy';
+  if (st.left <= 0) return 'cry';
+  let left = st.left / (st.income - Math.min(0, st.saved));
   if (info.limit) left = Math.min(left, (info.limit - info.used) / info.limit);
-  if (balanceNow === 0) return 'cry';
   return left > 0.5 ? 'happy' : left > 0.2 ? 'worried' : 'sad';
 }
 const ICONS = ['💵','🏦','📱','🐷','💳','👛','🌸','⭐'];
@@ -365,7 +365,8 @@ function monthStats(key) {
   const daily = tx.filter(t => t.type !== 'tf' && !isSaving(t.acc));
   const saved = tx.filter(t => t.type === 'tf').reduce((n, t) =>
     n + (isSaving(t.to) ? t.amount : 0) - (isSaving(t.acc) ? t.amount : 0), 0);
-  return {daily, saved, income: sum(daily, 'in'), spent: sum(daily, 'out')};
+  const income = sum(daily, 'in'), spent = sum(daily, 'out');
+  return {daily, saved, income, spent, left: income - spent - saved};
 }
 // batas total: isian manual, atau jumlah anggaran kategori
 function budgetInfo(st) {
@@ -420,11 +421,11 @@ function render() {
   const total = data.acc.filter(a => !a.saving).reduce((n, a) => n + balance(a), 0);
   const savings = data.acc.filter(a => a.saving).reduce((n, a) => n + balance(a), 0);
   const stats = monthStats(month);
-  const shown = selected === 'all' ? total : balance(accOf(selected));
-  $('saldoLabel').textContent = selected === 'all' ? 'Saldo bisa dipakai' : 'Saldo ' + accOf(selected).name;
-  $('saldo').textContent = rp(shown);
+  $('saldoLabel').textContent = stats.left < 0 ? 'Bulan ini minus' : 'Sisa uang bulan ini';
+  $('saldo').textContent = rp(stats.left);
   $('masuk').textContent = rp(stats.income);
   $('keluar').textContent = rp(stats.spent);
+  $('ditabung').textContent = rp(stats.saved);
   $('accs').replaceChildren(...[{id: 'all', name: 'Semua (tanpa tabungan)', icon: '🌈'}, ...data.acc].map(a => {
     const c = el('button', 'acc' + (a.id === selected ? ' on' : '') + (a.id === 'all' ? ' all' : '') + (a.saving ? ' saving' : ''));
     c.append(label('div', 'mute', a.id === 'all' ? 'all' : a.icon, a.name), el('div', 'amt', rp(a.id === 'all' ? total : balance(a))));
@@ -439,14 +440,11 @@ function render() {
   $('savingsCard').replaceChildren(sr, sr2);
 
   const info = budgetInfo(stats);
-  const money = data.acc.filter(a => !a.saving).reduce((n, a) => n + balance(a), 0);
-  const nowStats = monthStats(today().slice(0, 7));
-  const keep = month; month = today().slice(0, 7);
-  const mood = moodOf(money, nowStats.spent, budgetInfo(nowStats));
-  month = keep;
+  const mood = moodOf(stats, info);
   if (data.icons.mascot) { const img = el('img'); img.src = data.icons.mascot; img.alt = ''; $('mascot').replaceChildren(img); }
   else $('mascot').innerHTML = plantArt(mood);
-  $('mood').textContent = MOODS[mood][0];
+  $('mood').textContent = !stats.income && !stats.spent && !stats.saved ? 'Belum ada pendapatan bulan ini.'
+    : stats.left < 0 ? 'Bulan ini minus, tanamanmu kekeringan.' : MOODS[mood][0];
   $('mascot').onclick = () => {
     $('mood').textContent = MOODS[mood][1];
     $('mascot').classList.remove('pop'); void $('mascot').offsetWidth; $('mascot').classList.add('pop');
@@ -553,8 +551,7 @@ function renderStats(st, totals) {
   const big = st.daily.filter(t => t.type === 'out').sort((a, b) => b.amount - a.amount)[0];
   let perDay = '-';
   if (month === today().slice(0, 7)) {
-    const money = data.acc.filter(a => !a.saving).reduce((n, a) => n + balance(a), 0);
-    const room = info.limit ? Math.min(money, info.limit - info.used) : money;
+    const room = info.limit ? Math.min(st.left, info.limit - info.used) : st.left;
     perDay = rp(Math.max(0, Math.floor(room / (new Date(y, m, 0).getDate() - days + 1))));
   }
   const rows = [
@@ -564,7 +561,7 @@ function renderStats(st, totals) {
     ['Jatah per hari sampai akhir bulan', perDay],
     ['Porsi pemasukan yang ditabung', income > 0 ? `${Math.round(Math.max(0, saved) / income * 100)}%` : '-'],
     ['Dibanding bulan lalu', !prev ? 'Belum ada data' : spent === prev ? 'Sama' : `${spent > prev ? 'Naik' : 'Turun'} ${rp(Math.abs(spent - prev))}`],
-    ['Masuk dikurangi keluar', rp(income - spent)],
+    ['Sisa uang (plus / minus)', (st.left > 0 ? '+' : '') + rp(st.left)],
     ['Ditabung bulan ini', rp(saved)]
   ];
   $('facts').replaceChildren(...rows.map(([k, v]) => {
