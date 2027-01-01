@@ -30,7 +30,7 @@ button{cursor:pointer;border:0;background:none}
 .acc{flex:0 0 auto;min-width:118px;text-align:left;padding:10px 12px;border-radius:20px;background:var(--card);border:2px solid var(--line)}
 .acc.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
 .hero small{opacity:.85}
-.hero .big{font-size:2rem;font-weight:700;margin-bottom:10px;overflow-wrap:anywhere}
+.hero .big{font-size:clamp(1.4rem,7vw,2rem);white-space:nowrap;font-weight:700;margin-bottom:10px;overflow-wrap:anywhere}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .row>div{min-width:0}
 .month{margin-bottom:12px}
@@ -73,6 +73,9 @@ input[type=checkbox]{width:auto;margin-right:8px}
 .donut{display:block;width:200px;max-width:100%;margin:0 auto 12px}
 .donut text{fill:var(--ink);font-size:4px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;border-top:1px solid #ffffff55;padding-top:10px}
+.trio small{display:block;font-size:.75rem}
+.trio div div{font-size:clamp(.72rem,3.5vw,.95rem);font-weight:700;white-space:nowrap}
 .stat{padding:9px 0;border-top:1px solid var(--line)}
 dialog{max-height:90vh;overflow:auto}
 [hidden]{display:none!important}
@@ -96,10 +99,10 @@ dialog{max-height:90vh;overflow:auto}
 <div class="card hero">
   <div class="row"><div><small id="saldoLabel"></small><div class="big" id="saldo"></div></div><button class="mascot" id="mascot" aria-label="Kondisi keuangan"></button></div>
   <div id="mood" style="margin:-4px 0 10px;font-size:.9rem"></div>
-  <div class="row">
-    <div><small>Pendapatan bulan ini</small><div id="masuk"></div></div>
-    <div style="text-align:center"><small>Keluar</small><div id="keluar"></div></div>
-    <div style="text-align:right"><small>Ditabung</small><div id="ditabung"></div></div>
+  <div class="trio">
+    <div><small>Pendapatan</small><div id="masuk"></div></div>
+    <div><small>Keluar</small><div id="keluar"></div></div>
+    <div><small>Ditabung</small><div id="ditabung"></div></div>
   </div>
 </div>
 
