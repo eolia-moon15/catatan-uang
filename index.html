@@ -108,9 +108,12 @@ dialog{max-height:90vh;overflow:auto}
 <div class="card">
   <div class="row"><h2><span data-icon="target"></span>Anggaran bulanan</h2><button id="setBudget" class="link">Atur total</button></div>
   <div id="budget"></div>
+  <button class="link" id="toggleBudget" style="width:100%;margin-top:12px" aria-expanded="false">Lihat rincian ▾</button>
+  <div id="budgetDetail" hidden>
   <p class="mute" style="margin:12px 0 4px">Ketuk kategori untuk mengatur anggarannya.</p>
   <div id="catBudgets"></div>
   <p class="mute" id="planNote" style="margin-top:8px"></p>
+  </div>
 </div>
 <div class="card"><h2><span data-icon="book"></span>Riwayat</h2><div id="list"></div></div>
 
@@ -465,6 +468,7 @@ function render() {
     if (!info.plan.total) $('budget').append(el('div', 'mute', 'Total dari anggaran per kategori.'));
   } else $('budget').append(el('div', 'mute', 'Belum diatur.'));
 
+  if (info.over.length) $('budget').append(el('div', 'out', `${info.over.length} kategori lewat anggaran.`));
   $('catBudgets').replaceChildren(...CATS.out.map(c => {
     const limit = info.plan.cats[c], used = info.totals[c] || 0;
     const b = el('button', 'item'), row = el('div', 'row');
@@ -717,6 +721,12 @@ $('file').onchange = async e => {
   e.target.value = '';
 };
 
+$('toggleBudget').onclick = () => {
+  const opening = $('budgetDetail').hidden;
+  $('budgetDetail').hidden = !opening;
+  $('toggleBudget').textContent = opening ? 'Tutup rincian ▴' : 'Lihat rincian ▾';
+  $('toggleBudget').setAttribute('aria-expanded', opening);
+};
 document.querySelectorAll('[data-icon]').forEach(e => e.replaceWith(icon(e.dataset.icon)));
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
